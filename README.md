@@ -1,57 +1,41 @@
-___
-# DELETE THIS INSTRUCTIONS AND ADD AN INTRODUCTION ABOUT YOUR PROJECT
-___
+# AI-Assisted Automated Irrigation & Climate Control for Greenhouses
 
-# eYY-3yp-project-template
+A low-cost, AI-assisted monitoring and control system for greenhouses. It reads soil moisture, air temperature, humidity and light together, then decides when to irrigate, ventilate or cool. The system will be installed in a real commercial greenhouse and compared against conventional threshold-based control over a full growing cycle.
 
-This is a sample repository you can use for your Embedded Systems project. Once you followed these instructions, remove the text and add a brief introduction to here.
+## Problem
 
-### Enable GitHub Pages
+Most automated greenhouse systems use fixed schedules or single limits (for example, irrigate when soil moisture drops below 30%). They react late, ignore how environmental factors affect each other, and can waste water and energy. Advanced systems exist but are too expensive for small and medium farmers.
 
-You can put the things to be shown in GitHub pages into the _docs/_ folder. Both html and md file formats are supported. You need to go to settings and enable GitHub pages and select _main_ branch and _docs_ folder from the dropdowns, as shown in the below image.
+## What we are building
 
-![image](https://user-images.githubusercontent.com/11540782/98789936-028d3600-2429-11eb-84be-aaba665fdc75.png)
+- **Sensing:** ESP32 boards with capacitive soil moisture sensors, DHT22 (temperature and humidity) and BH1750 (light)
+- **Communication:** readings sent to a cloud server over MQTT
+- **AI model:** trained with Python, pandas and scikit-learn to choose the best times to irrigate, ventilate or cool
+- **Actuation:** relay-controlled 3/4" solenoid water valve and AC exhaust fan
+- **Safety:** hardcoded limits and safe backup behaviour on sensor or network failure
+- **Monitoring:** Node-RED or Grafana dashboards
 
-### Special Configurations
+## Objectives
 
-These projects will be automatically added into [https://projects.ce.pdn.ac.lk](). If you like to show more details about your project on this site, you can fill the parameters in the file, _/docs/index.json_
+1. Collect continuous soil moisture, temperature, humidity and light data
+2. Train an AI model on the greenhouse's behaviour
+3. Actuate devices automatically, with settings adjustable per crop and growth stage
+4. Keep the system reliable with safe fallback behaviour
+5. Compare performance, water use and plant health against threshold-based control
 
-```
-{
-  "title": "This is the title of the project",
-  "team": [
-    {
-      "name": "Team Member Name 1",
-      "email": "email@eng.pdn.ac.lk",
-      "eNumber": "E/yy/xxx"
-    },
-    {
-      "name": "Team Member Name 2",
-      "email": "email@eng.pdn.ac.lk",
-      "eNumber": "E/yy/xxx"
-    },
-    {
-      "name": "Team Member Name 3",
-      "email": "email@eng.pdn.ac.lk",
-      "eNumber": "E/yy/xxx"
-    }
-  ],
-  "supervisors": [
-    {
-      "name": "Dr. Supervisor 1",
-      "email": "email@eng.pdn.ac.lk"
-    },
-    {
-      "name": "Supervisor 2",
-      "email": "email@eng.pdn.ac.lk"
-    }
-  ],
-  "tags": ["Web", "Embedded Systems"]
-}
-```
+## Team
 
-Once you filled this _index.json_ file, please verify the syntax is correct. (You can use [this](https://jsonlint.com/) tool).
+| Name | Index no. | Email |
+|------|-----------|-------|
+| S.M.L.E Senadhipathi | E/22/364 | e22364@eng.pdn.ac.lk |
+| G.K.M Jayanga | E/22/159 | e22159@eng.pdn.ac.lk |
+| D.D.S.K. Gunawardhana | E/22/125 | e22125@eng.pdn.ac.lk |
+| D.D Abeysinghe | E/22/004 | e22004@eng.pdn.ac.lk |
 
-### Page Theme
+## Supervisors
 
-A custom theme integrated with this GitHub Page, which is based on [github.com/cepdnaclk/eYY-project-theme](https://github.com/cepdnaclk/eYY-project-theme). If you like to remove this default theme, you can remove the file, _docs/\_config.yml_ and use HTML based website.
+- [add supervisor name]
+
+## Links
+
+- Project page: [add your GitHub Pages link]
