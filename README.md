@@ -34,8 +34,8 @@ Most automated greenhouse systems use fixed schedules or single limits (for exam
 
 ## Supervisors
 
-- [add supervisor name]
+| Dr. Suneth Namal Karunarathna | namal@eng.pdn.ac.lk |
 
 ## Links
 
-- Project page: [add your GitHub Pages link]
+- Project page: [https://probable-carnival-lklnrmq.pages.github.io/]
