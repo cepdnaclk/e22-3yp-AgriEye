@@ -1,0 +1,594 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Greenhouse AI Controller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky section nav, a hero beside a pilot spec sheet, then ruled sections on white. */
+:root {
+  --paper: #ffffff;
+  --surface: #f3f7f4;
+  --ink: #14231b;
+  --ink-soft: #4a5b51;
+  --line: #dbe4de;
+  --accent: #1d6b4b;
+  --accent-deep: #0f4a32;
+  --accent-wash: #e4f1ea;
+  --amber: #8f5a0a;
+  --amber-wash: #fbf2e2;
+  --soil: #d9ccb4;
+  --font-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --gutter: clamp(16px, 4vw, 40px);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 120px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent-deep); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+.wrap { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: var(--gutter); }
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding-block: 10px; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.brand-mark { width: 22px; height: 22px; flex: none; }
+.nav { display: flex; gap: 4px; overflow-x: auto; min-width: 0; max-width: 100%; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { white-space: nowrap; text-decoration: none; color: var(--ink-soft); font-size: 0.9rem; font-weight: 500; padding: 6px 10px; border-radius: 6px; }
+.nav a:hover { color: var(--accent-deep); background: var(--accent-wash); }
+
+/* Type */
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.02em; margin: 0; }
+h1 { font-size: clamp(2rem, 4.6vw, 3.35rem); line-height: 1.08; font-weight: 700; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; font-weight: 600; }
+h3 { font-size: 1.1rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+.lead { font-size: 1.15rem; color: var(--ink-soft); max-width: 62ch; }
+.mono { font-family: var(--font-mono); }
+
+/* Hero */
+.hero { padding-block: clamp(40px, 7vw, 80px); background: linear-gradient(180deg, var(--surface), var(--paper)); border-bottom: 1px solid var(--line); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.hero-copy { display: flex; flex-direction: column; gap: 22px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px; }
+.btn { display: inline-block; font-weight: 600; font-size: 0.95rem; padding: 11px 20px; border-radius: 8px; text-decoration: none; border: 1px solid var(--accent); }
+.btn-primary { background: var(--accent); color: #ffffff; }
+.btn-primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+.btn-ghost { background: var(--paper); color: var(--accent-deep); }
+.btn-ghost:hover { background: var(--accent-wash); }
+
+.spec { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 2px rgba(20, 35, 27, 0.04), 0 12px 32px -16px rgba(20, 35, 27, 0.18); overflow: hidden; }
+.spec-head { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--accent-deep); color: #ffffff; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.gh { display: block; width: 100%; height: auto; padding: 14px 16px 0; }
+.gh text { font-family: var(--font-mono); font-size: 12.5px; fill: var(--ink); stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
+.gh .t-strong { font-weight: 500; }
+.gh .t-plain { stroke: none; }
+.gh .t-soil { stroke: var(--soil); }
+.gh .t-dark { fill: #ffffff; stroke: none; }
+.gh .t-small { font-size: 11px; }
+.gh .house { fill: var(--paper); stroke: var(--accent-deep); stroke-width: 2.5; stroke-linejoin: round; }
+.gh .cloud { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1.5; }
+.gh .soil { fill: var(--soil); }
+.gh .plant line { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+.gh .plant ellipse { fill: var(--accent); }
+.gh .probe { fill: var(--accent-deep); }
+.gh .sensor { fill: var(--accent); }
+.gh .hang { stroke: var(--ink-soft); stroke-width: 1; }
+.gh .mcu { fill: var(--accent-deep); }
+.gh .pipe { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.gh .stub { stroke: var(--accent); stroke-width: 2; }
+.gh .valve { fill: var(--accent-deep); }
+.gh .ctl { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.gh .fan-ring { fill: var(--paper); stroke: var(--accent-deep); stroke-width: 2; }
+.gh .blade { fill: var(--accent); }
+.gh-cap { padding: 4px 18px 16px; font-size: 0.88rem; color: var(--ink-soft); }
+
+/* Sections */
+section { padding-block: clamp(48px, 7vw, 88px); border-bottom: 1px solid var(--line); }
+.section-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: clamp(28px, 4vw, 44px); max-width: 70ch; }
+
+/* Problem */
+.compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.panel { border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px; background: var(--paper); min-width: 0; }
+.panel.old { background: var(--surface); }
+.panel.new { border-color: var(--accent); background: var(--paper); }
+.tag { align-self: flex-start; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.tag.old { background: var(--amber-wash); color: var(--amber); }
+.tag.new { background: var(--accent-wash); color: var(--accent-deep); }
+.code { font-family: var(--font-mono); font-size: 0.86rem; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; color: var(--ink); white-space: pre; }
+.plain-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; color: var(--ink-soft); }
+.plain-list li { padding-left: 18px; position: relative; }
+.plain-list li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 8px; height: 2px; background: var(--accent); }
+.panel.old .plain-list li::before { background: var(--amber); }
+.gap-note { margin-top: 24px; padding: 18px 22px; background: var(--accent-wash); border-radius: 10px; color: var(--accent-deep); max-width: 80ch; }
+
+/* Objectives */
+.aim { font-family: var(--font-display); font-size: clamp(1.3rem, 2.4vw, 1.75rem); line-height: 1.3; font-weight: 500; letter-spacing: -0.015em; max-width: 34ch; margin-bottom: clamp(28px, 4vw, 44px); }
+.aim strong { color: var(--accent); font-weight: 600; }
+.obj-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); }
+.obj { padding-block: 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.obj p { color: var(--ink-soft); }
+
+/* Architecture */
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; list-style: none; margin: 0; padding: 0; }
+.node { position: relative; border: 1px solid var(--line); background: var(--paper); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.node:not(:last-child)::after { content: "→"; position: absolute; right: -24px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 1.3rem; font-family: var(--font-mono); width: 20px; text-align: center; }
+.node .stage { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+.node p { font-size: 0.92rem; color: var(--ink-soft); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--font-mono); font-size: 0.74rem; background: var(--surface); border: 1px solid var(--line); padding: 2px 8px; border-radius: 6px; color: var(--ink); }
+.failsafe { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; border: 1px dashed var(--accent); border-radius: 10px; padding: 14px 18px; background: var(--accent-wash); color: var(--accent-deep); }
+.failsafe b { font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); margin-top: clamp(32px, 5vw, 56px); }
+.detail { padding-block: 22px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.detail p { color: var(--ink-soft); }
+
+/* Budget */
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 0.94rem; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; color: var(--ink-soft); background: var(--surface); }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+td.q { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.purpose { color: var(--ink-soft); }
+.bar-cell { width: 190px; }
+.bar { display: flex; align-items: center; gap: 10px; }
+.bar-track { flex: 1; height: 8px; background: var(--surface); border-radius: 999px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.bar-pct { font-family: var(--font-mono); font-size: 0.78rem; width: 44px; text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+tr.contingency td { background: var(--amber-wash); }
+tr.contingency .bar-fill { background: var(--amber); }
+tr.total td { border-bottom: 0; font-weight: 600; background: var(--accent-deep); color: #ffffff; font-size: 1rem; }
+.fine { margin-top: 12px; font-size: 0.85rem; color: var(--ink-soft); }
+
+/* Work plan */
+.plan { display: flex; flex-direction: column; }
+.plan-axis, .phase { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: center; }
+.plan-axis { padding-bottom: 8px; }
+.axis-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); text-align: center; font-variant-numeric: tabular-nums; }
+.phase { padding-block: 20px; border-top: 1px solid var(--line); }
+.phase p { color: var(--ink-soft); font-size: 0.94rem; margin-top: 4px; }
+.when { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+.track { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); height: 18px; border-radius: 4px; background: repeating-linear-gradient(90deg, var(--surface) 0, var(--surface) calc(100% / 12 - 1px), var(--line) calc(100% / 12 - 1px), var(--line) calc(100% / 12)); }
+.track span { background: var(--accent); border-radius: 4px; }
+
+/* Evaluation */
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.metric { border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 12px; background: var(--paper); min-width: 0; }
+.metric p { color: var(--ink-soft); }
+.vs { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font-size: 0.95rem; color: var(--ink-soft); }
+.commercial { margin-top: clamp(36px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 64px); background: var(--surface); border-radius: 14px; padding: clamp(24px, 4vw, 44px); }
+.commercial-copy { display: flex; flex-direction: column; gap: 14px; }
+.outcomes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.outcomes li { padding-block: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.outcomes li:first-child { border-top: 0; padding-top: 0; }
+.outcomes b { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+.outcomes span { color: var(--ink-soft); }
+
+/* Team */
+.team { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.member { border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: var(--paper); min-width: 0; }
+.member h3 { font-size: 1.05rem; overflow-wrap: anywhere; }
+.reg { font-family: var(--font-mono); font-size: 0.8rem; background: var(--accent-wash); color: var(--accent-deep); padding: 3px 9px; border-radius: 6px; align-self: flex-start; font-weight: 500; }
+.mail { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+.mail-text { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-soft); overflow-wrap: anywhere; user-select: all; }
+.copy { align-self: flex-start; font: inherit; font-size: 0.8rem; font-weight: 500; color: var(--accent-deep); background: var(--paper); border: 1px solid var(--line); padding: 4px 12px; border-radius: 6px; cursor: pointer; }
+.copy:hover { background: var(--accent-wash); border-color: var(--accent); }
+
+footer { padding-block: 32px; color: var(--ink-soft); font-size: 0.88rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+section:last-of-type { border-bottom: 0; }
+
+@media (max-width: 960px) {
+  .hero-grid, .commercial { grid-template-columns: minmax(0, 1fr); }
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .node:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -34px; transform: translateX(-50%); }
+  .team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metrics { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .compare, .obj-list, .detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .plan-axis { display: none; }
+  .phase { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+@media (max-width: 480px) {
+  .team { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 20V11l9-7 9 7v9" stroke="#1d6b4b" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M12 20v-7M12 16c0-2 1.6-3 3.2-3 0 2-1.2 3-3.2 3zM12 17c0-1.5-1.2-2.4-2.6-2.4 0 1.5 1 2.4 2.6 2.4z" stroke="#1d6b4b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Greenhouse AI Controller
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#problem">Problem</a>
+      <a href="#objectives">Objectives</a>
+      <a href="#system">System</a>
+      <a href="#budget">Budget</a>
+      <a href="#plan">Work plan</a>
+      <a href="#evaluation">Evaluation</a>
+      <a href="#team">Team</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Group 17 · Project proposal</span>
+        <h1>AI-Assisted Automated Irrigation &amp; Climate Control for Greenhouses</h1>
+        <p class="lead">A budget-friendly controller that reads soil moisture, temperature, humidity and light together, then decides when to irrigate, ventilate or cool. It will run in a real commercial greenhouse and be measured against conventional threshold control over a full growing cycle.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#system">See the system design</a>
+          <a class="btn btn-ghost" href="#budget">View the budget</a>
+        </div>
+      </div>
+
+      <aside class="spec" aria-label="System at a glance">
+        <div class="spec-head"><span>System at a glance</span><span>Greenhouse section</span></div>
+        <svg class="gh" viewBox="0 0 480 400" role="img" aria-label="Cutaway of a greenhouse. Soil moisture probes, a DHT22 and a BH1750 sensor feed an ESP32 with a relay. The ESP32 exchanges data over MQTT with a cloud AI model and switches a solenoid valve on the drip line and an exhaust fan.">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 z" style="fill: var(--accent)"/></marker>
+          </defs>
+
+          <rect class="cloud" x="330" y="14" width="130" height="44" rx="22"/>
+          <text class="t-plain t-strong" x="395" y="41" text-anchor="middle">Cloud AI model</text>
+
+          <polygon class="house" points="40,335 40,190 240,90 440,190 440,335"/>
+          <rect class="soil" x="41" y="290" width="398" height="44"/>
+
+          <g class="plant">
+            <line x1="175" y1="290" x2="175" y2="258"/>
+            <ellipse cx="165" cy="268" rx="10" ry="5" transform="rotate(-30 165 268)"/>
+            <ellipse cx="185" cy="262" rx="10" ry="5" transform="rotate(30 185 262)"/>
+            <line x1="305" y1="290" x2="305" y2="258"/>
+            <ellipse cx="295" cy="268" rx="10" ry="5" transform="rotate(-30 295 268)"/>
+            <ellipse cx="315" cy="262" rx="10" ry="5" transform="rotate(30 315 262)"/>
+            <line x1="405" y1="290" x2="405" y2="272"/>
+            <ellipse cx="396" cy="280" rx="9" ry="4.5" transform="rotate(-30 396 280)"/>
+            <ellipse cx="414" cy="276" rx="9" ry="4.5" transform="rotate(30 414 276)"/>
+          </g>
+
+          <rect class="probe" x="107" y="292" width="6" height="20" rx="1"/>
+          <rect class="probe" x="237" y="292" width="6" height="20" rx="1"/>
+          <rect class="probe" x="367" y="292" width="6" height="20" rx="1"/>
+          <text class="t-soil t-strong" x="240" y="328" text-anchor="middle">Soil moisture ×3</text>
+
+          <line class="hang" x1="164" y1="128" x2="164" y2="172"/>
+          <rect class="sensor" x="150" y="172" width="28" height="16" rx="3"/>
+          <text x="164" y="206" text-anchor="middle">DHT22</text>
+          <line class="hang" x1="342" y1="141" x2="342" y2="172"/>
+          <rect class="sensor" x="328" y="172" width="28" height="16" rx="3"/>
+          <text x="342" y="206" text-anchor="middle">BH1750</text>
+
+          <rect class="mcu" x="48" y="222" width="76" height="44" rx="6"/>
+          <text class="t-dark t-strong" x="86" y="241" text-anchor="middle">ESP32</text>
+          <text class="t-dark t-small" x="86" y="257" text-anchor="middle">+ relay</text>
+
+          <path class="ctl" d="M86 222 V40 H328" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+          <text x="200" y="32" text-anchor="middle">MQTT</text>
+          <line class="ctl" x1="124" y1="235" x2="420" y2="235" marker-end="url(#arrow)"/>
+          <line class="ctl" x1="70" y1="266" x2="70" y2="342" marker-end="url(#arrow)"/>
+
+          <g transform="translate(440 235)">
+            <circle class="fan-ring" r="18"/>
+            <ellipse class="blade" cx="0" cy="-8" rx="4" ry="8"/>
+            <ellipse class="blade" cx="0" cy="-8" rx="4" ry="8" transform="rotate(120)"/>
+            <ellipse class="blade" cx="0" cy="-8" rx="4" ry="8" transform="rotate(240)"/>
+            <circle r="2.5" style="fill: var(--accent-deep)"/>
+          </g>
+          <text x="468" y="208" text-anchor="end">Exhaust fan</text>
+
+          <line class="pipe" x1="8" y1="352" x2="440" y2="352"/>
+          <line class="stub" x1="175" y1="352" x2="175" y2="336"/>
+          <line class="stub" x1="305" y1="352" x2="305" y2="336"/>
+          <line class="stub" x1="405" y1="352" x2="405" y2="336"/>
+          <polygon class="valve" points="58,343 70,352 58,361"/>
+          <polygon class="valve" points="82,343 70,352 82,361"/>
+          <text x="8" y="340">Water in</text>
+          <text x="70" y="384" text-anchor="middle">Solenoid valve</text>
+          <text x="305" y="374" text-anchor="middle">Drip line</text>
+        </svg>
+        <p class="gh-cap">Sensors feed an ESP32. Readings go over MQTT to the cloud model, and a relay switches the valve and the fan.</p>
+      </aside>
+    </div>
+  </div>
+
+  <section id="problem">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Problem statement</span>
+        <h2>Fixed thresholds react late and treat each reading alone</h2>
+        <p class="lead">Greenhouse crops depend on water, temperature, humidity and light staying in range. Most automated systems follow a schedule or a single limit, so they cannot see how these factors affect each other or adapt as the crop changes.</p>
+      </div>
+
+      <div class="compare">
+        <div class="panel old">
+          <span class="tag old">Conventional</span>
+          <h3>Threshold-based control</h3>
+          <div class="code" role="img" aria-label="Example rule: if soil moisture is below 30 percent, irrigate">if soil_moisture &lt; 30%:
+    irrigate()</div>
+          <ul class="plain-list">
+            <li>Acts only after the limit is crossed</li>
+            <li>Ignores how heat, humidity and light interact</li>
+            <li>Does not adapt to crop type or growth stage</li>
+            <li>Can waste water and energy</li>
+          </ul>
+        </div>
+        <div class="panel new">
+          <span class="tag new">Proposed</span>
+          <h3>AI-assisted control</h3>
+          <div class="code" role="img" aria-label="Inputs are soil moisture, temperature, humidity and light; outputs are irrigate, ventilate and cool">inputs : soil · air temp · humidity · light
+output : irrigate | ventilate | cool</div>
+          <ul class="plain-list">
+            <li>Learns how this greenhouse behaves</li>
+            <li>Analyses recent readings and acts before conditions drift</li>
+            <li>Settings adjust for each crop and growth stage</li>
+            <li>Falls back to safe behaviour if a sensor or the network fails</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="gap-note">Advanced automated solutions already exist, but they cost too much for small and medium farmers. This project builds a low-cost version and installs it in a working greenhouse section.</p>
+    </div>
+  </section>
+
+  <section id="objectives">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Aim and objectives</span>
+        <h2>One controller, five commitments</h2>
+      </div>
+      <p class="aim">Deploy an <strong>intelligent, AI-driven climate and irrigation controller</strong> into a working greenhouse section.</p>
+
+      <div class="obj-list">
+        <div class="obj"><h3>Collect continuous data</h3><p>Record soil moisture, temperature, humidity and light intensity with sensors placed through the greenhouse.</p></div>
+        <div class="obj"><h3>Learn greenhouse behaviour</h3><p>Develop an AI model that determines the best times to irrigate, ventilate or cool.</p></div>
+        <div class="obj"><h3>Actuate automatically</h3><p>Switch field devices on the AI's decisions, with settings that can be adjusted for different crops and growth stages.</p></div>
+        <div class="obj"><h3>Stay reliable</h3><p>Use safe backup behaviour when a sensor or the network fails.</p></div>
+        <div class="obj"><h3>Prove it against the baseline</h3><p>Compare performance, water consumption and plant health with a threshold-based system over a full growing cycle.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="system">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">System architecture and methodology</span>
+        <h2>From sensor to valve in four stages</h2>
+        <p class="lead">ESP32 boards collect readings and publish them over MQTT. A cloud-hosted model decides, and relays switch the equipment.</p>
+      </div>
+
+      <ol class="flow">
+        <li class="node">
+          <span class="stage">Sense</span>
+          <h3>Greenhouse sensors</h3>
+          <div class="chips"><span class="chip">ESP32</span><span class="chip">DHT22</span><span class="chip">BH1750</span><span class="chip">Soil moisture</span></div>
+          <p>Soil moisture, air temperature, humidity and light, read continuously.</p>
+        </li>
+        <li class="node">
+          <span class="stage">Transmit</span>
+          <h3>MQTT to the cloud</h3>
+          <div class="chips"><span class="chip">MQTT</span></div>
+          <p>Readings go to a cloud server that stores them for the model and the dashboards.</p>
+        </li>
+        <li class="node">
+          <span class="stage">Decide</span>
+          <h3>AI model</h3>
+          <div class="chips"><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">scikit-learn</span></div>
+          <p>Analyses recent readings and triggers preventative actions.</p>
+        </li>
+        <li class="node">
+          <span class="stage">Act</span>
+          <h3>Relay-driven equipment</h3>
+          <div class="chips"><span class="chip">Solenoid valve</span><span class="chip">AC exhaust fan</span></div>
+          <p>A 4-channel relay switches the main-line valve and the fan.</p>
+        </li>
+      </ol>
+
+      <div class="failsafe"><b>Fail-safe</b><span>Safety limits are hardcoded to prevent harmful device operation, and the system falls back to safe behaviour on sensor or network failure.</span></div>
+
+      <div class="detail-grid">
+        <div class="detail"><h3>Hardware and sensing</h3><p>ESP32 microcontrollers process data from DHT22, BH1750 and capacitive soil moisture sensors. Waterproof enclosures and corrosion-resistant sensors protect against humidity, heat and dust.</p></div>
+        <div class="detail"><h3>AI and processing</h3><p>Python, pandas and scikit-learn prepare the data and train the model. Node-RED or Grafana provide the monitoring dashboards.</p></div>
+        <div class="detail"><h3>Execution</h3><p>Relays control industrial components: a main-line water solenoid valve and an AC exhaust fan, in place of the miniature 12V pumps and fans typical of lab prototypes.</p></div>
+        <div class="detail"><h3>Implementation</h3><p>The model is trained on data recorded over several months, supplemented with public data if needed. It then goes through full pilot deployment and tuning in the greenhouse.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="budget">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Required equipment and budget</span>
+        <h2>LKR 24,550 for the full pilot</h2>
+        <p class="lead">Hardware, plumbing, hosting and a contingency for price changes. Bars show each line as a share of the total.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Item</th><th>Qty</th><th>Purpose</th><th class="r">Est. price (LKR)</th><th class="bar-cell">Share of total</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ESP32 Development Board</td><td class="q">2</td><td class="purpose">Main controller</td><td class="r">2,400</td><td><div class="bar"><div class="bar-track"><span class="bar-fill" style="width:48%"></span></div><span class="bar-pct">9.8%</span></div></td></tr>
+            <tr><td>Capacitive Soil Moisture Sensor</td><td class="q">3</td><td class="purpose">Soil moisture at different points</td><td class="r">900</td><td><div class="bar"><div class="bar-track"><span class="bar-fill" style="width:18%"></span></div><span class="bar-pct">3.7%</span></div></td></tr>
+            <tr><td>DHT22 Temperature/Humidity Sensor</td><td class="q">2</td><td class="purpose">Air temperature and humidity</td><td class="r">1,500</td><td><div class="bar"><div class="bar-track"><span class="bar-fill" style="width:30%"></span></div><span class="bar-pct">6.1%</span></div></td></tr>
+            <tr><td>BH1750 Light Sensor</td><td class="q">1</td><td class="purpose">Light intensity</td><td class="r">450</td><td><div class="bar"><div class="bar-track"><span class="bar-fill" style="width:9%"></span></div><span class="bar-pct">1.8%</span></div></td></tr>
+            <tr><td>12V DC 3/4″ Solenoid Water Valve</td><td class="q">1</td><td class="purpose">Main irrigation control</td><td class="r">1,200</td><td><div class="bar"><div class="bar-track"><span class="bar-fill" style="width:24%"></span></div><span class="bar-pct">4.9%</span></div></td></tr>
+            <tr><td>4-Channel Relay Module</td><td class="q">1</td><td class="purpose">Switches the pump, fan and other devices</td><td class="r">600</td><td><div class="bar"><div class="bar-track"><span class="bar-fill" style="width:12%"></span></div><span class="bar-pct">2.4%</span></div></td></tr>
+            <tr><td>Greenhouse Exhaust Fan</td><td class="q">1</td><td class="purpose">Ventilation and cooling</td><td class="r">4,000</td><td><div class="bar"><div class="bar-track"><span class="bar-fill" style="width:80%"></span></div><span class="bar-pct">16.3%</span></div></td></tr>
+            <tr><td>IP65 Enclosure &amp; 12V Power Supply</td><td class="q">1 set</td><td class="purpose">Powers and protects the electronics</td><td class="r">3,000</td><td><div class="bar"><div class="bar-track"><span class="bar-fill" style="width:60%"></span></div><span class="bar-pct">12.2%</span></div></td></tr>
+            <tr><td>Tubing, Drip Lines &amp; Connectors</td><td class="q">1 set</td><td class="purpose">Water distribution</td><td class="r">4,000</td><td><div class="bar"><div class="bar-track"><span class="bar-fill" style="width:80%"></span></div><span class="bar-pct">16.3%</span></div></td></tr>
+            <tr><td>Cloud Hosting &amp; Data Storage</td><td class="q">1 set</td><td class="purpose">Storing readings using free open-source tiers</td><td class="r">1,500</td><td><div class="bar"><div class="bar-track"><span class="bar-fill" style="width:30%"></span></div><span class="bar-pct">6.1%</span></div></td></tr>
+            <tr class="contingency"><td>Additional costs</td><td class="q">–</td><td class="purpose">In case of price fluctuations</td><td class="r">5,000</td><td><div class="bar"><div class="bar-track"><span class="bar-fill" style="width:100%"></span></div><span class="bar-pct">20.4%</span></div></td></tr>
+            <tr class="total"><td colspan="3">Total estimated budget</td><td class="r">24,550</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">Bar length is relative to the largest line (additional costs). The percentage is the share of the LKR 24,550 total.</p>
+    </div>
+  </section>
+
+  <section id="plan">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Work plan</span>
+        <h2>Twelve months, one growing cycle</h2>
+        <p class="lead">Data collection starts in month 3 so the model has several months of real readings before the pilot comparison begins.</p>
+      </div>
+
+      <div class="plan">
+        <div class="plan-axis" aria-hidden="true">
+          <span></span>
+          <div class="axis-months"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+        </div>
+
+        <div class="phase">
+          <div><span class="when">Months 1–2</span><h3>Foundations</h3><p>Literature review, hardware design, sensor calibration and discussions with greenhouse owners.</p></div>
+          <div class="track" role="img" aria-label="Months 1 to 2"><span style="grid-column:1 / span 2"></span></div>
+        </div>
+        <div class="phase">
+          <div><span class="when">Months 3–6</span><h3>Installation and data collection</h3><p>Install the hardware in the real greenhouse, then collect and prepare the data.</p></div>
+          <div class="track" role="img" aria-label="Months 3 to 6"><span style="grid-column:3 / span 4"></span></div>
+        </div>
+        <div class="phase">
+          <div><span class="when">Months 7–8</span><h3>Model and integration</h3><p>Train and test the AI model, then integrate the system with its safety limits.</p></div>
+          <div class="track" role="img" aria-label="Months 7 to 8"><span style="grid-column:7 / span 2"></span></div>
+        </div>
+        <div class="phase">
+          <div><span class="when">Months 9–11</span><h3>Pilot and comparison</h3><p>Deploy the pilot, tune the system and test it against threshold-based control in the greenhouse.</p></div>
+          <div class="track" role="img" aria-label="Months 9 to 11"><span style="grid-column:9 / span 3"></span></div>
+        </div>
+        <div class="phase">
+          <div><span class="when">Month 12</span><h3>Final evaluation</h3><p>Final evaluation, cost analysis and product plan.</p></div>
+          <div class="track" role="img" aria-label="Month 12"><span style="grid-column:12 / span 1"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="evaluation">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Evaluation and commercial potential</span>
+        <h2>Measured against fixed-limit control</h2>
+        <p class="lead">Success is judged by direct comparison with a conventional threshold system, using water use, action timing and recorded plant health.</p>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="eyebrow">Timing</span><h3>Action timings</h3><p>When the AI irrigates, ventilates or cools, compared with when a fixed limit would trigger.</p></div>
+        <div class="metric"><span class="eyebrow">Resources</span><h3>Water consumption</h3><p>Total water used by each system across the growing cycle.</p></div>
+        <div class="metric"><span class="eyebrow">Crop</span><h3>Plant health</h3><p>Plant height, leaf count, visible stress and yield, recorded for both systems.</p></div>
+      </div>
+
+      <div class="commercial">
+        <div class="commercial-copy">
+          <span class="eyebrow">Commercial potential</span>
+          <h2>An affordable product for small and medium greenhouse farmers</h2>
+          <p class="lead">The end goal is a dependable, low-cost controller that growers can adopt without a large investment.</p>
+        </div>
+        <ul class="outcomes">
+          <li><b>More stable growing conditions</b><span>Preventative control keeps water, temperature, humidity and light closer to what the crop needs.</span></li>
+          <li><b>Less manual labour</b><span>Irrigation, ventilation and cooling run automatically, with settings per crop and growth stage.</span></li>
+          <li><b>Conserved resources</b><span>Water and energy are used when the plants need them, not on a fixed schedule.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="team">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Team</span>
+        <h2>Group 17</h2>
+      </div>
+
+      <div class="team">
+        <article class="member">
+          <h3>S.M.L.E Senadhipathi</h3>
+          <span class="reg">E/22/364</span>
+          <div class="mail"><span class="mail-text">e22364@eng.pdn.ac.lk</span><button class="copy" type="button" id="copy-364" data-copy="e22364@eng.pdn.ac.lk">Copy email</button></div>
+        </article>
+        <article class="member">
+          <h3>G.K.M Jayanga</h3>
+          <span class="reg">E/22/159</span>
+          <div class="mail"><span class="mail-text">e22159@eng.pdn.ac.lk</span><button class="copy" type="button" id="copy-159" data-copy="e22159@eng.pdn.ac.lk">Copy email</button></div>
+        </article>
+        <article class="member">
+          <h3>D.D.S.K. Gunawardhana</h3>
+          <span class="reg">E/22/125</span>
+          <div class="mail"><span class="mail-text">e22125@eng.pdn.ac.lk</span><button class="copy" type="button" id="copy-125" data-copy="e22125@eng.pdn.ac.lk">Copy email</button></div>
+        </article>
+        <article class="member">
+          <h3>D.D Abeysinghe</h3>
+          <span class="reg">E/22/004</span>
+          <div class="mail"><span class="mail-text">e22004@eng.pdn.ac.lk</span><button class="copy" type="button" id="copy-004" data-copy="e22004@eng.pdn.ac.lk">Copy email</button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Group 17 · AI-Assisted Automated Irrigation &amp; Climate Control for Greenhouses</span>
+    <span>Project proposal</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var buttons = document.querySelectorAll('.copy');
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      var label = btn.textContent;
+      function done(msg) {
+        btn.textContent = msg;
+        setTimeout(function () { btn.textContent = label; }, 1600);
+      }
+      function fallback() {
+        var span = btn.parentNode.querySelector('.mail-text');
+        var range = document.createRange();
+        range.selectNodeContents(span);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        done('Selected');
+      }
+      try {
+        navigator.clipboard.writeText(text).then(function () { done('Copied'); }, fallback);
+      } catch (e) {
+        fallback();
+      }
+    });
+  });
+})();
+</script>
+
+</body></html>
