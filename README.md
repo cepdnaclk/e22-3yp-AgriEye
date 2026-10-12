@@ -38,4 +38,4 @@ Most automated greenhouse systems use fixed schedules or single limits (for exam
 
 ## Links
 
-- Project page: [https://probable-carnival-lklnrmq.pages.github.io/]
+- Project page: [https://github.com/cepdnaclk/e22-3yp-AgriEye/]
